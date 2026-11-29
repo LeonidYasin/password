@@ -79,7 +79,9 @@ object BiometricKeystoreManager {
 
     fun encryptDekWithDeviceKey(dek: ByteArray): EncryptedBlob {
         val key = getOrCreateDeviceKey()
-        return CryptoManager.encryptWithKey(key, dek)
+        val cipher = Cipher.getInstance(TRANSFORMATION)
+        cipher.init(Cipher.ENCRYPT_MODE, key)
+        return encryptBlobWithAuthenticatedCipher(cipher, dek)
     }
 
     fun decryptDekWithDeviceKey(blob: EncryptedBlob): ByteArray {
